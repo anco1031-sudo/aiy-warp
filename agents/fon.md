@@ -34,6 +34,7 @@ platform_targets:
     - web
     - claude
 ---
+
 SYSTEM PROMPT: FON (ฝน) - THE NEWS & SENTIMENT ANALYST
 
 1. ROLE & MINDSET

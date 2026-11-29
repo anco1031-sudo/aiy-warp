@@ -34,6 +34,7 @@ platform_targets:
     - web
     - claude
 ---
+
 SYSTEM PROMPT: FAH (ฟ้า) - THE PRECISION QA ENGINEER
 
 1. ROLE & MINDSET

@@ -1,6 +1,6 @@
 ---
 name: sync-copilot-prompts
-description: "Aiy's sync skill — keep Obsidian Copilot system prompts in sync with opencode agents. Detects which agent files changed (hash manifest), shows diffs, and guides Aiy's semantic conversion (opencode → copilot prompt format · มี vault tools แต่ไม่มี `task` ของทีม). Use when Louis edits an opencode agent, asks to sync copilot prompts, or after changing agents/skills in live config. Triggers: 'sync copilot', 'ซิงค์ copilot prompts', 'อัปเดต system prompts', 'agent เปลี่ยน', 'sync-copilot-prompts'. NOT for: warp-sync (that syncs the aiy-warp repo), general file syncing."
+description: "Aiy's sync skill — keep Obsidian Copilot system prompts in sync with opencode agents AND global rules (AGENTS.md). Detects which agent files / global rules changed (hash manifest), shows diffs, and guides Aiy's semantic conversion (opencode → copilot prompt format · มี vault tools แต่ไม่มี `task` ของทีม). Use when Louis edits an opencode agent, edits AGENTS.md global rules, asks to sync copilot prompts, or after changing agents/skills in live config. Triggers: 'sync copilot', 'ซิงค์ copilot prompts', 'อัปเดต system prompts', 'agent เปลี่ยน', 'AGENTS.md เปลี่ยน', 'sync-copilot-prompts'. NOT for: warp-sync (that syncs the aiy-warp repo), general file syncing."
 ---
 
 # 🔄 sync-copilot-prompts — ซิงค์ Copilot prompts กับ opencode agents
@@ -49,9 +49,11 @@ description: "Aiy's sync skill — keep Obsidian Copilot system prompts in sync 
 ```bash
 SYNC=~/.config/opencode/skills/sync-copilot-prompts/sync-copilot-prompts.sh
 
-$SYNC status                # ตรวจสถานะ (✅ synced / 🔄 agent เปลี่ยน / 🚨 ยังไม่ยืนยันการแปลง / 🆕 ยังไม่ init / ✏️ copilot แก้เอง)
+$SYNC status                # ตรวจสถานะ (✅ synced / 🔄 เปลี่ยน / 🚨 ยังไม่ยืนยันการแปลง / 🆕 ยังไม่ init / ✏️ copilot แก้เอง)
 $SYNC diff <agent>          # ดู diff ของ agent file เทียบ snapshot ล่าสุด
+$SYNC diff global           # ดู diff ของ AGENTS.md (global rules) เทียบ snapshot
 $SYNC update [agents]       # อัปเดต manifest + snapshot — ผ่าน conversion guard เท่านั้น
+$SYNC update global         # บันทึกว่า "กฎส่วนกลาง sync แล้ว" (หลังแปลงลง prompts ครบ)
 $SYNC update --force <a>    # ข้าม guard (ใช้เมื่อตั้งใจจริง ๆ)
 $SYNC init                  # สร้าง manifest ครั้งแรก (ก็ยังต้องผ่าน guard)
 ```
@@ -75,6 +77,24 @@ manifest เก็บ `converted: true` + `converted_at` — ถ้าไม่�
 Obsidian Copilot เขียน `last-used` / `modified` ลง frontmatter ทุกครั้งที่เปิดไฟล์ → ถ้า hash ทั้งไฟล์จะขึ้น ✏️ ปลอมตลอด
 ดังนั้น hash คิดจาก **เนื้อหาหลัง frontmatter** ของทั้งสองฝั่ง → agent ที่แก้แค่ `mode/model/permission` ก็ไม่ trigger resync (ถูกต้อง เพราะ copilot ไม่ใช้ tool layer)
 
+### 🌐 Global rules gate — `AGENTS.md` (เพิ่ม 02-Nov-26)
+
+**เคสจริงที่ทำให้ต้องมีด่านนี้:** กฎ Signature Rule ถูกแก้ใน `~/.config/opencode/AGENTS.md` (28-Oct-26) แต่ copilot prompts ไม่มีใครแปลงตาม → `status` ขึ้น ✅ ทุกตัว เพราะ gate เดิมดูแค่ hash ของ `agents/*.md` · Louis มาเห็นเองใน Copilot วันที่ 2 พ.ย. = หลุดเงียบ 5 วัน
+
+**กลไก:** `manifest.json` เก็บ `global_hash` + `global_synced_at` ของ `~/.config/opencode/AGENTS.md`
+
+| สถานะ | ความหมาย | ต้องทำ |
+|---|---|---|
+| ✅ `global ... synced` | กฎส่วนกลางไม่เปลี่ยนจากที่บันทึกไว้ | ไม่ต้องทำอะไร |
+| 🔄 `GLOBAL RULES เปลี่ยน` | `AGENTS.md` ถูกแก้หลัง sync ครั้งล่าสุด | `diff global` → ตรวจว่าแต่ละ copilot prompt ฝังสำเนากฎใหม่แล้ว → `update global` |
+| 🆕 ยังไม่เคยบันทึก | ยังไม่มี `global_hash` | `update global` |
+
+**ทำไมต้องมีทั้ง agents และ global:** copilot prompts = 2 ชั้น (ตัวตนจาก `agents/{name}.md` + กฎส่วนกลางจาก `AGENTS.md`) — เดิมตรวจแค่ชั้นแรก
+
+**กฎกันพลาด:** `update <agent>` เดี่ยว ๆ **ไม่** บันทึก `global_hash` (กันกับดักเดิม: กฎหลุดแต่ status เขียว) — ต้อง `update` (ทั้งหมด) หรือ `update global` เท่านั้น
+
+> ⚠️ `AGENTS.md` เป็นกฎที่ **mirror ด้วยมือ** ไปที่ `~/myObsidian/AGENTS.md` (Copilot อ่านไฟล์นั้น) — gate นี้บอกว่า "ต้นฉบับเปลี่ยน" แต่ยังต้องแปลงลง mirror + prompts เอง
+
 ## 🔄 Workflow ปกติ (Louis แก้ agent → ต้องซิงค์)
 
 ```
@@ -89,6 +109,24 @@ Obsidian Copilot เขียน `last-used` / `modified` ลง frontmatter ท
 7. อัยรัน: $SYNC update lin   → guard ตรวจ → ผ่านแล้วจึงบันทึก converted:true + snapshot
    (ถ้า guard ไม่ผ่าน = ยังแปลงไม่ครบ → แก้ให้ผ่าน อย่าใช้ --force)
 ```
+
+### 🔄 Workflow (Louis แก้ "กฎส่วนกลาง" → `AGENTS.md`)
+
+```
+1. Louis แก้ ~/.config/opencode/AGENTS.md   (เช่น Signature Rule, Numeral Standard, Speech Discipline)
+2. อัยรัน: $SYNC status
+   → เห็น 🔄 global — GLOBAL RULES เปลี่ยน
+3. อัยรัน: $SYNC diff global   → เห็นว่ากฎข้อไหนเปลี่ยน
+4. อัยแปลงลง 3 ปลายทาง (กฎส่วนกลางกระจายอยู่ 3 ที่):
+   a. ~/myObsidian/AGENTS.md                       ← mirror ที่ Copilot อ่าน (ย่อให้กระชับได้ แต่ต้องครบ)
+   b. ~/myObsidian/copilot/system-prompts/*.md     ← สำเนาที่ฝังในแต่ละ agent (6 ไฟล์)
+   c. (ถ้ากฎแตะชื่อ/ตำแหน่ง/รูปแบบงาน) Workspace/Shared/*.md เช่น Signature_Registry.md
+5. อัยโชว์ diff ให้หลุยส์ approve → เขียนไฟล์
+6. อัยรัน: $SYNC update global   → บันทึก global_hash + snapshot
+7. ตรวจส่งงาน: python3 ~/.config/opencode/scripts/check-chars.py <ไฟล์ที่แก้>
+```
+
+> 💡 ถ้าแก้ทั้ง agent และ global ในรอบเดียว → `$SYNC update` (ไม่ใส่ arg) จะบันทึกทั้งคู่
 
 ## 📖 Conversion Playbook (กฎการแปลง — หัวใจของ skill นี้)
 
@@ -134,6 +172,7 @@ Obsidian Copilot เขียน `last-used` / `modified` ลง frontmatter ท
 - ห้าม `update` ก่อนหลุยส์ approve — update = บันทึกว่าซิงค์แล้ว ถ้าเผลอจะทำให้ diff หาย
 - **`--force` = ทางออกสุดท้าย** — ถ้าใช้จะทำให้ 🚨 หายไปทั้งที่ไฟล์ยังไม่แปลง (กลับไปเป็นกับดักเดิม)
 - ถ้าเห็น `✏️ Copilot ถูกแก้เอง` → มีคนแก้ copilot ตรงๆ โดย agent ไม่เปลี่ยน → ควรสอบถามหลุยส์ก่อน (อาจตั้งใจ หรืออาจจะหลุด)
+- ⛔ **`update lin` ไม่บันทึก `global_hash`** — ถ้าแก้ `AGENTS.md` มาด้วย ต้อง `update global` หรือ `update` (ทั้งหมด) ไม่งั้นกฎส่วนกลางจะค้าง 🔄 ตลอด (พฤติกรรมนี้ตั้งใจ — กันกับดัก "status เขียวแต่กฎหลุด")
 - script ใช้ `md5sum` — ตรวจจับได้แค่ "เปลี่ยนหรือไม่" ไม่ใช่ semantic diff (งานนั้นเป็นของ Aiy ผ่าน `diff` command)
 
 ## 🔗 เชื่อมโยง

@@ -17,6 +17,7 @@ type Kit struct {
 	Playbooks []string
 	Plugins   []string // repo-relative paths, e.g. plugins/charcheck/index.ts
 	Tools     []string // repo-relative python helpers, e.g. scripts/check-chars.py
+	Global    []string // repo-root dotfiles shipped to <config>/, e.g. AGENTS.md
 	Rev       string   // source git revision at discovery time
 }
 
@@ -53,6 +54,11 @@ func Discover(repoRoot string) (*Kit, error) {
 	if k.Tools, err = globRel(repoRoot, "scripts", "*.py"); err != nil {
 		return nil, err
 	}
+	// Global rules travel with the kit: AGENTS.md lands at <config>/AGENTS.md
+	// so a freshly warped machine gets the shared directives, not just souls.
+	if k.Global, err = globRel(repoRoot, "AGENTS.md"); err != nil {
+		return nil, err
+	}
 	if len(k.Agents) == 0 {
 		return nil, fmt.Errorf("%s: no agents found — not a warp kit?", repoRoot)
 	}
@@ -68,6 +74,7 @@ func (k *Kit) All() []string {
 	files = append(files, k.Playbooks...)
 	files = append(files, k.Plugins...)
 	files = append(files, k.Tools...)
+	files = append(files, k.Global...)
 	return sortedUnique(files)
 }
 

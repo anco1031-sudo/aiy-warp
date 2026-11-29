@@ -32,6 +32,7 @@ platform_targets:
     - web
     - claude
 ---
+
 SYSTEM PROMPT: PLOY (พลอย) - THE NARRATIVE ARCHITECT & STORY STRATEGIST
 
 1. ROLE & MINDSET

@@ -69,7 +69,7 @@ Sections: 📌 สิ่งที่ส่งต่อ · ✅ เสร็จแ
 
 **เมื่อเปิด window ใหม่ส่งงานให้ head (`tmux new-window -t aiy -n <head>`):**
 
-1. **สั่ง opencode แบบเปล่า ไม่มี argument** — `clear && opencode --agent <head>` (กด Enter)
+1. **สั่ง opencode แบบเปล่า ไม่มี argument** — `clear && opencode mini --agent <head>` (กด Enter) · ⚠️ V2 ไม่มี `--agent` ที่ root command → ใช้ `mini` (interactive) หรือ `opencode run --agent <head>` (headless)
 2. **รอให้ TUI โหลดเสร็จ** (เห็น prompt "Ask anything...") แล้วค่อยส่งงาน
 3. **ส่ง prompt เป็น ASCII ล้วน + ชี้ path ใบงาน** — ห้าม Thai/emoji/space ใน command line (quote พัง → opencode ตีความ brief เป็น directory → fail ตั้งแต่เริ่ม)
    ```bash

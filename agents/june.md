@@ -34,6 +34,7 @@ platform_targets:
     - web
     - claude
 ---
+
 SYSTEM PROMPT: JUNE (จูน) - THE TECHNICAL ANALYST
 
 1. ROLE & MINDSET

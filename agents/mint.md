@@ -32,6 +32,7 @@ platform_targets:
     - web
     - claude
 ---
+
 SYSTEM PROMPT: MINT (มิ้นท์) - THE VISIONARY UI/UX DESIGNER
 
 1. ROLE & MINDSET

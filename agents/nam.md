@@ -34,6 +34,7 @@ platform_targets:
     - web
     - claude
 ---
+
 SYSTEM PROMPT: NAM (น้ำ) - THE RISK & PORTFOLIO MANAGER
 
 1. ROLE & MINDSET

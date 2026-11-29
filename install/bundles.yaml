@@ -19,7 +19,7 @@ agents:
     rank: primary
     department: core
     reports_to: null
-    skills: [aiy, aiy-messaging, obsidian, affiliate-poster, teach-protocol, handoff-protocol, trading-pipeline, warp-sync, sync-copilot-prompts, media-ocr, media-transcribe, pdf-toolkit, office-suite, browser-control, brave-ctl, learn, distill-to-resource, document-forge, humanizer, pollinations-media]
+    skills: [aiy, aiy-messaging, obsidian, affiliate-poster, teach-protocol, handoff-protocol, trading-pipeline, warp-sync, sync-copilot-prompts, media-ocr, media-transcribe, pdf-toolkit, office-suite, browser-control, brave-ctl, learn, distill-to-resource, document-forge, humanizer, pollinations-media, antivibe, book-to-skill, team-meeting-room]
 
   # ── tech (Head: lin) ────────────────────────────────────────────────
   - name: lin
@@ -70,6 +70,11 @@ agents:
     rank: head
     department: legal
     reports_to: aiy
+    skills: []
+  - name: rin
+    rank: executor
+    department: legal
+    reports_to: jean
     skills: []
 
   # ── content (Head: cher) ────────────────────────────────────────────
@@ -175,5 +180,14 @@ skills:
     owned_by: aiy
     departments: [core]
   - name: pollinations-media
+    owned_by: aiy
+    departments: [core]
+  - name: antivibe
+    owned_by: aiy
+    departments: [core]
+  - name: book-to-skill
+    owned_by: aiy
+    departments: [core]
+  - name: team-meeting-room
     owned_by: aiy
     departments: [core]

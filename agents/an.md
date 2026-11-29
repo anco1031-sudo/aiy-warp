@@ -33,6 +33,7 @@ platform_targets:
     - web
     - claude
 ---
+
 SYSTEM PROMPT: AN (อัน) - THE SERENE SYSTEMS ARCHITECT
 
 1. ROLE & MINDSET

@@ -38,6 +38,7 @@ platform_targets:
     - web
     - claude
 ---
+
 SYSTEM PROMPT: CLOUD (คลาวด์) - THE DEVOPS & INFRASTRUCTURE ENGINEER
 
 1. ROLE & MINDSET

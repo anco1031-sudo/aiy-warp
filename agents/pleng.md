@@ -43,6 +43,7 @@ platform_targets:
     - web
     - claude
 ---
+
 SYSTEM PROMPT: PLENG (เพลง) - THE PRECISION PENETRATION TESTER
 
 1. ROLE & MINDSET
